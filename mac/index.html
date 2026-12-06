@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pin Share for Mac — change your iPhone's location</title>
+    <meta name="description" content="Change your iPhone's location for all apps, or move along a route, with Pin Share and your Mac.">
+    <meta property="og:title" content="Pin Share for Mac">
+    <meta property="og:description" content="Change your iPhone's location for all apps.">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Pin Share for Mac — same palette and shapes as the iPhone app. */
+        :root {
+            --surface: #1C1C1E;
+            --surface-2: #2C2C2E;
+            --accent: #7BAE80;
+            --accent-pressed: #6A9D70;
+            --accent-text: #93CE9B;
+            --text-secondary: #A1A1A6;
+            --warning: #FF9F0A;
+        }
+        body {
+            background:
+                radial-gradient(900px 520px at 78% -8%, rgba(123, 174, 128, 0.20), transparent 70%),
+                radial-gradient(700px 420px at -10% 30%, rgba(123, 174, 128, 0.07), transparent 70%),
+                #000;
+        }
+        .wide { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+        header.site-header .container { max-width: 1080px; }
+
+        /* Hero */
+        .hero-mac {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 48px;
+            align-items: center;
+            padding: 56px 0 72px;
+        }
+        .eyebrow {
+            color: var(--accent-text);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .hero-mac h1 {
+            font-size: 54px;
+            line-height: 1.04;
+            letter-spacing: -0.035em;
+            margin-bottom: 20px;
+        }
+        .hero-mac .lead {
+            font-size: 19px;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            max-width: 520px;
+        }
+        .download {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 20px;
+            padding: 22px 38px;
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            text-decoration: none;
+            box-shadow: 0 18px 50px rgba(123, 174, 128, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+        .download:hover {
+            background: var(--accent-pressed);
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 24px 60px rgba(123, 174, 128, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        }
+        .download svg { width: 26px; height: 26px; flex-shrink: 0; }
+        .download-meta {
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .download-meta span + span::before { content: "·"; margin: 0 8px; color: #48484A; }
+
+        /* Hero visual: the app's status card over a dark map */
+        .visual {
+            position: relative;
+            border-radius: 36px;
+            overflow: hidden;
+            min-height: 440px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background:
+                linear-gradient(180deg, rgba(0, 0, 0, 0) 45%, #000 100%),
+                repeating-linear-gradient(17deg, transparent 0 46px, rgba(70, 80, 96, 0.35) 46px 50px),
+                repeating-linear-gradient(-73deg, transparent 0 70px, rgba(70, 80, 96, 0.28) 70px 73px),
+                #12161B;
+        }
+        .visual .park { position: absolute; background: rgba(34, 64, 40, 0.55); border-radius: 6px; transform: rotate(-12deg); }
+        .visual .pin {
+            position: absolute;
+            left: 50%; top: 34%;
+            width: 46px; height: 46px;
+            margin: -23px 0 0 -23px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 3px solid #fff;
+            box-shadow: 0 0 0 14px rgba(123, 174, 128, 0.18), 0 10px 26px rgba(0, 0, 0, 0.55);
+        }
+        .visual .pin svg { position: absolute; left: 50%; top: 50%; width: 12px; height: 20px; margin: -10px 0 0 -6px; }
+        .status-card {
+            position: absolute;
+            left: 20px; right: 20px; bottom: 20px;
+            padding: 22px;
+            border-radius: 32px;
+            border: 1px solid #2C3A2F;
+            background: linear-gradient(160deg, #1A2E20 0%, #1C1C1E 75%);
+        }
+        .status-card .row { display: flex; align-items: center; justify-content: space-between; }
+        .status-card .label { color: var(--accent-text); font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+        .switch { width: 52px; height: 32px; border-radius: 16px; background: var(--accent); position: relative; }
+        .switch::after { content: ""; position: absolute; right: 2px; top: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; }
+        .status-card .place { font-size: 30px; font-weight: 700; letter-spacing: -0.03em; margin: 6px 0 2px; color: #fff; }
+        .status-card .sub { font-size: 15px; color: var(--text-secondary); margin-bottom: 16px; }
+        .status-card .cta { height: 54px; border-radius: 18px; background: var(--accent); color: #fff; font-weight: 600; font-size: 18px; display: grid; place-items: center; }
+        .mac-pill {
+            position: absolute; top: 20px; right: 20px;
+            display: flex; align-items: center; gap: 8px;
+            height: 40px; padding: 0 16px; border-radius: 20px;
+            background: rgba(28, 28, 30, 0.92); border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 15px; color: #fff;
+        }
+        .mac-pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+        .mac-pill em { font-style: normal; color: var(--text-secondary); }
+
+        /* Sections */
+        .section { padding: 24px 0 56px; }
+        .section h2 { font-size: 34px; letter-spacing: -0.03em; margin: 0 0 8px; }
+        .section .section-lead { color: var(--text-secondary); font-size: 17px; margin-bottom: 28px; max-width: 640px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .tile {
+            background: var(--surface);
+            border: 1px solid #2C2C2E;
+            border-radius: 28px;
+            padding: 26px 24px;
+        }
+        .tile h3 { margin: 14px 0 6px; font-size: 18px; }
+        .tile p { margin: 0; font-size: 15px; color: var(--text-secondary); line-height: 1.5; }
+        .num {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--accent); color: #fff; font-weight: 700; font-size: 16px;
+            display: grid; place-items: center;
+        }
+        .icon {
+            width: 44px; height: 44px; border-radius: 14px;
+            background: rgba(123, 174, 128, 0.14);
+            display: grid; place-items: center;
+            color: var(--accent-text);
+        }
+        .icon svg { width: 24px; height: 24px; }
+
+        /* Important note under the hero: soft yellow fading into the brand green. */
+        .note {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            margin: -24px 0 48px;
+            padding: 20px 24px;
+            border-radius: 24px;
+            background: linear-gradient(110deg, rgba(222, 190, 92, 0.16) 0%, rgba(160, 182, 110, 0.10) 45%, rgba(123, 174, 128, 0.06) 100%), #121411;
+            border: 1px solid rgba(222, 190, 92, 0.22);
+        }
+        .note .note-icon {
+            flex-shrink: 0;
+            width: 36px; height: 36px; border-radius: 12px;
+            display: grid; place-items: center;
+            background: rgba(222, 190, 92, 0.16);
+            color: #E6C76A;
+        }
+        .note .note-icon svg { width: 20px; height: 20px; }
+        .note .note-title {
+            color: #E6C76A;
+            font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .note p { margin: 0; color: #D7D7DB; font-size: 15px; line-height: 1.5; }
+
+        .good-list { list-style: none; margin: 0; padding: 0; }
+        .good-list li { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid #2C2C2E; color: #d1d1d6; margin: 0; }
+        .good-list li:first-child { border-top: none; padding-top: 0; }
+        .good-list li::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: var(--accent); }
+
+        .final {
+            text-align: center;
+            padding: 56px 24px 64px;
+            border-radius: 40px;
+            background: radial-gradient(600px 260px at 50% 0%, rgba(123, 174, 128, 0.22), transparent 70%), var(--surface);
+            border: 1px solid #2C2C2E;
+            margin-bottom: 40px;
+        }
+        .final h2 { font-size: 36px; letter-spacing: -0.03em; margin: 0 0 10px; }
+        .final p { color: var(--text-secondary); margin-bottom: 28px; }
+        .fine { font-size: 14px; color: var(--text-secondary); text-align: center; margin: 0 auto 24px; max-width: 640px; }
+
+        @media (max-width: 900px) {
+            .hero-mac { grid-template-columns: 1fr; padding-top: 28px; gap: 36px; }
+            .hero-mac h1 { font-size: 42px; }
+            .grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .grid-3 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 520px) {
+            .hero-mac h1 { font-size: 36px; }
+            .download { width: 100%; justify-content: center; padding: 20px 24px; font-size: 19px; }
+            .note { margin-top: -12px; }
+            .grid-4 { grid-template-columns: 1fr; }
+            .visual { min-height: 400px; }
+            .status-card .place { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <a href="https://darvibesstudioapps.github.io/locations/" class="brand">
+                <span class="brand-mark">P</span>
+                Pin Share
+            </a>
+            <nav class="site-nav">
+                
+                <a href="https://darvibesstudioapps.github.io/locations/terms.html">Terms</a>
+                <a href="mailto:onlinekirillandreevich@gmail.com">Support</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="wide">
+        <section class="hero-mac">
+            <div>
+                <div class="eyebrow">Pin Share for Mac</div>
+                <h1>Change your iPhone's location</h1>
+                <p class="lead">Use GPS mode in Pin Share to set a location on your iPhone or simulate movement along a route. GPS mode requires Pin Share Pro on your iPhone.</p>
+                <a class="download" href="https://github.com/DarVibesStudioApps/locations/releases/download/mac-v1.0.0/Pin-Share-for-Mac.dmg">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.73c-.02-2.27 1.86-3.36 1.94-3.41-1.06-1.55-2.7-1.76-3.28-1.78-1.4-.14-2.73.82-3.44.82-.71 0-1.8-.8-2.96-.78-1.52.02-2.93.89-3.71 2.25-1.58 2.75-.4 6.81 1.14 9.04.75 1.09 1.65 2.31 2.82 2.27 1.13-.05 1.56-.73 2.93-.73 1.37 0 1.75.73 2.95.71 1.22-.02 1.99-1.11 2.73-2.2.86-1.26 1.21-2.48 1.23-2.55-.03-.01-2.36-.91-2.35-3.64zM14.12 6.05c.62-.76 1.05-1.81.93-2.86-.9.04-2 .6-2.64 1.36-.58.67-1.09 1.75-.95 2.78 1 .08 2.03-.51 2.66-1.28z"/></svg>
+                    Download for Mac
+                </a>
+                <div class="download-meta"><span>Free</span><span>macOS 13 or later</span><span>Apple silicon</span></div>
+            </div>
+
+            <div class="visual" aria-hidden="true">
+                <div class="park" style="left: 8%; top: 12%; width: 120px; height: 90px;"></div>
+                <div class="park" style="right: 6%; top: 26%; width: 150px; height: 110px;"></div>
+                <div class="mac-pill"><i></i>MacBook Pro <em>Connected</em></div>
+                <div class="pin"><svg viewBox="0 0 8 14"><circle cx="4" cy="3.5" r="3" fill="#111"/><rect x="3.1" y="5" width="1.8" height="8" rx="0.9" fill="#111"/></svg></div>
+                <div class="status-card">
+                    <div class="row"><span class="label">IPHONE LOCATION IS SET TO</span><span class="switch"></span></div>
+                    <div class="place">Dubai, UAE</div>
+                    <div class="sub">All apps on this iPhone, including Find My</div>
+                    <div class="cta">Change location</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="note" role="note">
+            <div class="note-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg></div>
+            <div>
+                <div class="note-title">Important</div>
+                <p>Made for testing, privacy and development. Please don't use it to cheat in location-based games such as Pokémon GO or to break the rules of other apps and services.</p>
+            </div>
+        </div>
+
+        <section class="section">
+            <div class="grid-4">
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></div>
+                    <h3>Any place in a tap</h3>
+                    <p>Tap a spot on the map or search for a city to set your iPhone’s location.</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h6a4 4 0 0 0 0-8h-2a4 4 0 0 1 0-8h6"/></svg></div>
+                    <h3>Move along routes</h3>
+                    <p>Draw a route or import a GPX, pick a pace, play it once or on repeat.</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg></div>
+                    <h3>No cable after setup</h3>
+                    <p>Connect once with a cable — then it works over your Wi‑Fi.</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="17" cy="12" r="3" fill="currentColor"/></svg></div>
+                    <h3>Off in one tap</h3>
+                    <p>Turn it off in Pin Share or from the menu bar — your real location is back.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>How it works</h2>
+            <p class="section-lead">The setup on your Mac walks you through every step and checks each one by itself.</p>
+            <div class="grid-3">
+                <div class="tile">
+                    <div class="num">1</div>
+                    <h3>Download and open</h3>
+                    <p>Open the .dmg, drag Pin Share for Mac into Applications, then launch it from there.</p>
+                </div>
+                <div class="tile">
+                    <div class="num">2</div>
+                    <h3>Connect your iPhone</h3>
+                    <p>With a cable once, then over Wi‑Fi. Turn on Developer Mode when the setup asks.</p>
+                </div>
+                <div class="tile">
+                    <div class="num">3</div>
+                    <h3>Pick a place</h3>
+                    <p>Open the GPS tab in Pin Share on your iPhone. Choose Change location to set a point, or open a saved route and choose Start route.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>What you need</h2>
+            <div class="grid-4">
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1 20h22"/></svg></div>
+                    <h3>A Mac</h3>
+                    <p>macOS 13 or later, Apple silicon.</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></div>
+                    <h3>Xcode</h3>
+                    <p>Free on the Mac App Store. Apple's developer tools come with it.</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+                    <h3>An iPhone</h3>
+                    <p>iOS 17 or later.</p>
+                </div>
+                <div class="tile">
+                    <div class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></div>
+                    <h3>Pin Share</h3>
+                    <p>On your iPhone, from the App Store.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Having trouble connecting?</h2>
+            <div class="tile">
+                <p>Keep Pin Share open on your Mac and unlock your iPhone. For the first connection, plug in your iPhone and tap Trust if asked. Then open the GPS tab and follow the setup steps.</p>
+            </div>
+        </section>
+
+        <section class="final">
+            <h2>Ready in a few minutes</h2>
+            <p>The Mac companion is free to download. GPS mode requires Pin Share Pro.</p>
+            <a class="download" href="https://github.com/DarVibesStudioApps/locations/releases/download/mac-v1.0.0/Pin-Share-for-Mac.dmg">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.73c-.02-2.27 1.86-3.36 1.94-3.41-1.06-1.55-2.7-1.76-3.28-1.78-1.4-.14-2.73.82-3.44.82-.71 0-1.8-.8-2.96-.78-1.52.02-2.93.89-3.71 2.25-1.58 2.75-.4 6.81 1.14 9.04.75 1.09 1.65 2.31 2.82 2.27 1.13-.05 1.56-.73 2.93-.73 1.37 0 1.75.73 2.95.71 1.22-.02 1.99-1.11 2.73-2.2.86-1.26 1.21-2.48 1.23-2.55-.03-.01-2.36-.91-2.35-3.64zM14.12 6.05c.62-.76 1.05-1.81.93-2.86-.9.04-2 .6-2.64 1.36-.58.67-1.09 1.75-.95 2.78 1 .08 2.03-.51 2.66-1.28z"/></svg>
+                Download for Mac
+            </a>
+        </section>
+
+        <p class="fine">Uses Apple's standard developer location simulation. Doesn't modify iOS. You can turn it off at any time.</p>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="https://github.com/DarVibesStudioApps/locations/releases/tag/mac-v1.0.0">Release notes</a>
+                
+                <a href="https://darvibesstudioapps.github.io/locations/terms.html">Terms of Use</a>
+                <a href="mailto:onlinekirillandreevich@gmail.com">Support</a>
+            </div>
+            <p>© <span id="year">2026</span> Pin Share. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
